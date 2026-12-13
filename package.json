@@ -1,0 +1,30 @@
+{
+  "name": "silk-traversal",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build --base ./ && node tools/standalone.mjs",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "inspect": "node tools/inspect.mjs",
+    "audio": "node tools/audio.mjs",
+    "capture": "node tools/capture.mjs",
+    "benchmark": "node --import tsx tools/traverse.ts",
+    "offline": "node tools/offline.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.5",
+    "@fontsource/barlow-condensed": "^5.2.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/three": "0.180.0",
+    "playwright-core": "1.58.2",
+    "prettier": "^3.6.2",
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.0"
+  }
+}

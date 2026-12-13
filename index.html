@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101621" />
+    <title>SILK — Manhattan</title>
+    <link rel="icon" href="./mark.svg" />
+  </head>
+  <body>
+    <div id="load">
+      <div>
+        <img src="./silk.svg" alt="Silk" width="159" />
+        <div id="loadbar"></div>
+        <output>Loading Manhattan</output>
+      </div>
+    </div>
+    <main id="menu" hidden>
+      <div id="quick"></div>
+      <section id="home">
+        <h1><img src="./silk.svg" alt="SILK" draggable="false" /></h1>
+        <nav>
+          <button id="start" class="primary"><span>Start</span></button>
+          <button id="options" class="minor">Settings</button>
+          <button id="guide" class="minor">Controls</button>
+          <button id="exit" class="minor" hidden>Main menu</button>
+        </nav>
+      </section>
+      <section id="settings" hidden>
+        <button class="back">Back</button>
+        <h2>Settings</h2>
+        <div role="tablist" id="tabs"></div>
+        <div id="fields"></div>
+      </section>
+      <footer>
+        <div id="location"><b>Midtown Manhattan</b><i></i><span>Night</span></div>
+        <div id="headphones">Headphones recommended</div>
+      </footer>
+    </main>
+    <div id="cinema" hidden>
+      <button id="skip">
+        <kbd>Space</kbd> Skip <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 5 11 7-11 7zM19 5v14" /></svg>
+      </button>
+      <strong id="cast" hidden>THWIP!</strong>
+    </div>
+    <aside id="hud" hidden>
+      <div id="reticle"><i></i><i></i></div>
+      <div id="targets" hidden><i></i><i></i></div>
+      <div id="readouts"></div>
+      <div id="hint"></div>
+    </aside>
+    <pre id="stats" hidden></pre>
+    <div id="wipe"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

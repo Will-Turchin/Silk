@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 570 248">
+  <defs>
+    <pattern id="screen" width="5.2" height="5.2" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <circle cx="2.6" cy="2.6" r="1.24" fill="#17103b"/>
+    </pattern>
+    <path id="letters" d="M18 181L68 164L72 174L107 154L114 138L45 127L37 114L71 56L144 27L184 39L164 84L113 94L123 70L98 82L87 103L156 109L163 121L129 185L56 213L14 208L44 199L19 202Z
+    M196 41L251 27L186 199L133 211L154 170L151 171L183 91L187 92Z
+    M265 34L324 20L267 151L333 133L309 179L201 202L240 107L244 107Z
+    M364 23L423 10L390 86L493 10L551 8L422 110L474 177L408 160L372 122L352 171L317 180L339 122L331 128Z"/>
+    <clipPath id="ink"><use xlink:href="#letters"/></clipPath>
+  </defs>
+  <path fill="#ff003d" d="M5 132L117 87L56 122L368 62L219 124L555 43L350 121L546 102L446 141L548 196L422 171L315 196L474 181L157 229L192 217L49 240L108 213L6 225L51 189L0 201L108 148L8 166L53 133Z"/>
+  <path fill="#08dcfa" d="M44 84L141 17L117 43L235 10L95 73L112 53ZM349 198L526 187L381 206L456 190Z"/>
+  <g stroke-linejoin="bevel">
+    <use xlink:href="#letters" transform="translate(2 10)" fill="#070622" stroke="#070622" stroke-width="10"/>
+    <use xlink:href="#letters" transform="translate(6 -3)" fill="#28ecff"/>
+    <use xlink:href="#letters" transform="translate(-5 4)" fill="#ff0441"/>
+    <use xlink:href="#letters" fill="#fffde9"/>
+  </g>
+  <g clip-path="url(#ink)">
+    <path fill="url(#screen)" opacity=".42" d="M5 174L540 102V225H0Z"/>
+    <path fill="#150922" d="M7 206L95 171L70 184ZM252 33L213 113L244 30ZM333 27L272 130L310 55ZM222 192L282 166L263 179ZM332 174L381 69L362 117ZM485 7L429 67L482 21ZM410 159L376 116L392 141ZM34 116L124 129L84 119ZM51 92L101 49L67 69ZM120 175L187 115L156 138Z"/>
+    <path d="M0 159L312 64M207 200L441 131M162 123L224 17M15 172L96 144M368 142L528 21" stroke="#14092a" opacity=".5" stroke-width="1.25"/>
+  </g>
+  <path fill="#fffde9" d="M85 55L167 13L124 46ZM189 53L205 27L201 47ZM214 186L177 227L190 197ZM132 218L225 194L198 205ZM328 176L288 200L304 177ZM444 147L493 193L458 171ZM504 33L566 0L538 21ZM3 216L35 179L29 199Z"/>
+  <path fill="#ff003d" d="M7 235L351 175L318 189L478 170L200 223L226 212Z"/>
+  <path fill="#ff003d" d="M51 80l-20 14l13-17zm131-60l-2 13l-10 3zm148 7l13-20l-8 22zm149 115l24 10l-17 1zM21 173l-20 10l11-11z"/>
+</svg>
