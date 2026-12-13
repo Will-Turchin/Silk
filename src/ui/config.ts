@@ -10,6 +10,8 @@ export const actions = {
   dive: 'Dive',
   retract: 'Reel in',
   reset: 'Return to rooftop',
+  prevSong: 'Previous / rewind song',
+  nextSong: 'Skip song',
 }
 export type Action = keyof typeof actions
 export const bindings: Record<Action, string> = {
@@ -23,6 +25,8 @@ export const bindings: Record<Action, string> = {
   dive: 'ShiftLeft',
   retract: 'KeyE',
   reset: 'KeyR',
+  prevSong: 'ArrowLeft',
+  nextSong: 'ArrowRight',
 }
 export function pretty(key: string): string {
   return (
@@ -34,6 +38,14 @@ export function pretty(key: string): string {
         ShiftLeft: 'Shift',
         ShiftRight: 'Right Shift',
         ControlLeft: 'Ctrl',
+        ArrowLeft: 'Left arrow',
+        ArrowRight: 'Right arrow',
+        ArrowUp: 'Up arrow',
+        ArrowDown: 'Down arrow',
+        BracketLeft: '[',
+        BracketRight: ']',
+        Comma: ',',
+        Period: '.',
       } as Record<string, string>
     )[key] ?? key.replace(/^(Key|Digit)/, '')
   )

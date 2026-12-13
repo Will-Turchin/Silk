@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import assert from 'node:assert/strict'
 
@@ -18,9 +18,13 @@ const scriptTag = html.match(/<script [^>]*src="([^"]+)"[^>]*><\/script>/)
 const cssTag = html.match(/<link rel="stylesheet" [^>]*href="([^"]+)"[^>]*>/)
 const src = read('dist/' + scriptTag[1])
 assert(src.includes('./sky.hdr'))
-const script = src
-  .replace('./sky.hdr', () => data('application/octet-stream', 'dist/sky.hdr'))
-  .replace(/<\/script/gi, '<\\/script')
+let script = src.replace('./sky.hdr', () => data('application/octet-stream', 'dist/sky.hdr'))
+for (const file of readdirSync('dist/songs')) {
+  const ref = './songs/' + file
+  assert(script.includes(ref), 'Missing song reference: ' + ref)
+  script = script.replace(ref, () => data('audio/mpeg', 'dist/songs/' + file))
+}
+script = script.replace(/<\/script/gi, '<\\/script')
 const style = read('dist/' + cssTag[1]).replace(
   /url\(([^)]+\.(woff2?))\)/g,
   (_, url, ext) => 'url(' + data('font/' + ext, 'dist/assets/' + basename(url)) + ')',

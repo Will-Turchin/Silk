@@ -34,9 +34,22 @@ async function run() {
   const opening = new Opening(scene, camera, player)
   const menu = new Menu(start, title, configure),
     hud = new Hud()
-  const input = new Input(renderer.domElement, menu, pause, rescue, () => {
-    hud.debug.hidden = !hud.debug.hidden
-  })
+  sound.onTrackStart = (track) => hud.showSong(track.title)
+  const input = new Input(
+    renderer.domElement,
+    menu,
+    pause,
+    rescue,
+    () => {
+      hud.debug.hidden = !hud.debug.hidden
+    },
+    () => {
+      if (mode === 'play') sound.nextTrack()
+    },
+    () => {
+      if (mode === 'play') sound.prevTrack()
+    },
+  )
   const still = new T.Vector3()
   const sight = new T.Ray()
   let mode: 'home' | 'paused' | 'play' | 'intro' = 'home'
@@ -55,6 +68,7 @@ async function run() {
     mode = 'play'
     body.visible = true
     hud.overlay.hidden = false
+    sound.startMusic()
     eyes.blur = 0
     wipe()
   }
@@ -118,7 +132,7 @@ async function run() {
     lighting.set(config.sky)
     for (const key of Object.keys(defaults) as (keyof typeof defaults)[]) player.tuning[key] = config[key]
     player.assistMisses = config.assistMisses
-    sound.musicLevel = config.music
+    sound.setMusicLevel(config.music)
     Object.assign(sound.mix, {
       wind: config.wind,
       city: config.city,
@@ -147,6 +161,7 @@ async function run() {
     } else {
       mode = 'play'
       hud.overlay.hidden = false
+      sound.startMusic()
     }
     then = performance.now()
     frame = clock = 0
@@ -164,6 +179,8 @@ async function run() {
   function title() {
     mode = 'home'
     opening.hide()
+    sound.stopMusic()
+    hud.clearSong()
     body.visible = false
     player.warp(spawn)
     menu.show(false)

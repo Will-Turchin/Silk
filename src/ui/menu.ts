@@ -40,7 +40,7 @@ const tabs: Record<string, Row[]> = {
   Audio: [
     ['muted', 'Mute all'],
     ['master', 'Master volume', 0, 1, 0.01],
-    ['music', 'Opening music', 0, 1, 0.01],
+    ['music', 'Music', 0, 1, 0.01],
     ['wind', 'Wind', 0, 1, 0.01],
     ['web', 'Webs and movement', 0, 1, 0.01],
     ['city', 'City ambience', 0, 1, 0.01],

@@ -6,6 +6,9 @@ import { Samples, type Bank } from './samples'
 import BankWorker from './bank.worker.ts?worker&inline'
 import { Air, Foley, Surroundings } from './movement'
 import { Streets, type TrafficSource } from './streets'
+import { playlist, type Track } from './playlist'
+
+export { playlist, type Track }
 
 class Stage {
   readonly mixer: Mixer
@@ -27,6 +30,22 @@ export class Sound {
   private music?: HTMLAudioElement
   musicLevel = 0.76
   private introBus?: GainNode
+  private trackAudio?: HTMLAudioElement
+  private trackBus?: GainNode
+  private trackIndex = 0
+  private trackStarted = false
+  private playingPlaylist = false
+  onTrackStart?: (track: Track) => void
+  get currentTrack(): Track {
+    return playlist[this.trackIndex]
+  }
+  setMusicLevel(level: number) {
+    this.musicLevel = level
+    if (!this.stage) return
+    const now = this.stage.mixer.ctx.currentTime
+    if (this.introBus) this.introBus.gain.setTargetAtTime(level, now, 0.055)
+    if (this.trackBus) this.trackBus.gain.setTargetAtTime(level, now, 0.055)
+  }
   opening(position: number) {
     if (!this.stage) return
     const { mixer } = this.stage
@@ -54,6 +73,58 @@ export class Sound {
   }
   stopOpening() {
     this.music?.pause()
+  }
+  startMusic() {
+    this.playingPlaylist = true
+    if (!this.stage) return
+    const { mixer } = this.stage
+    if (!this.trackAudio) {
+      const audio = (this.trackAudio = new Audio())
+      audio.preload = 'auto'
+      this.trackBus = mixer.ctx.createGain()
+      mixer.ctx.createMediaElementSource(audio).connect(this.trackBus).connect(mixer.output)
+      audio.addEventListener('ended', () => {
+        if (this.playingPlaylist && this.trackStarted) this.nextTrack()
+      })
+    }
+    this.trackBus!.gain.value = this.musicLevel
+    if (!this.trackStarted) this.playTrack(this.trackIndex)
+    else if (this.trackAudio.ended) this.nextTrack()
+    else void this.trackAudio.play().catch(() => {})
+  }
+  private playTrack(index: number) {
+    if (!this.stage || !this.trackAudio) return
+    this.trackIndex = ((index % playlist.length) + playlist.length) % playlist.length
+    const track = playlist[this.trackIndex]
+    this.trackStarted = true
+    this.trackAudio.src = track.src
+    this.trackAudio.currentTime = 0
+    this.trackBus!.gain.value = this.musicLevel
+    if (this.playingPlaylist) void this.trackAudio.play().catch(() => {})
+    this.onTrackStart?.(track)
+  }
+  nextTrack() {
+    if (!this.playingPlaylist) return
+    this.playTrack(this.trackIndex + 1)
+  }
+  prevTrack() {
+    if (!this.playingPlaylist) return
+    if (this.trackAudio && this.trackAudio.currentTime > 3) {
+      this.trackAudio.currentTime = 0
+      if (this.trackAudio.paused) void this.trackAudio.play().catch(() => {})
+      this.onTrackStart?.(playlist[this.trackIndex])
+      return
+    }
+    this.playTrack(this.trackIndex - 1)
+  }
+  stopMusic() {
+    this.playingPlaylist = false
+    this.trackStarted = false
+    this.trackIndex = 0
+    if (this.trackAudio) {
+      this.trackAudio.pause()
+      this.trackAudio.currentTime = 0
+    }
   }
   private sleep?: number
   private active = false
@@ -95,6 +166,8 @@ export class Sound {
 
   pause() {
     this.stopOpening()
+    this.playingPlaylist = false
+    this.trackAudio?.pause()
     this.active = false
     if (!this.stage) return
     const { output, ctx } = this.stage.mixer

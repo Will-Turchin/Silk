@@ -24,6 +24,8 @@ export class Input {
     pause: () => void,
     rescue: () => void,
     debug: () => void,
+    nextSong: () => void,
+    prevSong: () => void,
   ) {
     const bind = (e: Event, key: string) => {
       if (menu.binding) {
@@ -36,6 +38,8 @@ export class Input {
     }
     const press = (code: string) => {
       if (code === keys.reset) rescue()
+      else if (code === keys.nextSong) nextSong()
+      else if (code === keys.prevSong) prevSong()
       this.held.add(code)
     }
     window.addEventListener('keydown', (e) => {
