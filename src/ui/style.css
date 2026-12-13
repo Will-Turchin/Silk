@@ -627,3 +627,52 @@ kbd {
   border-right: 2px solid white;
   border-top: 2px solid white;
 }
+#toast {
+  position: absolute;
+  top: 4.5%;
+  left: 4%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 18px 9px 14px;
+  background: #090520e6;
+  border-left: 4px solid var(--red);
+  box-shadow: -3px 3px #31d5f3;
+  transform: translateX(-18px) skew(-7deg);
+  opacity: 0;
+  transition:
+    opacity 0.35s ease-out,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  max-width: min(360px, 76vw);
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(0) skew(-7deg);
+}
+#toast svg {
+  width: 1.45em;
+  height: 1.45em;
+  color: #31d5f3;
+  filter: drop-shadow(0 0 6px #31d5f366);
+}
+#toast div {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+#toast span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ff476c;
+}
+#toast strong {
+  font: italic 700 20px/1.1 var(--font);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--milk);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

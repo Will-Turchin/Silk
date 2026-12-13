@@ -10,6 +10,10 @@ export class Hud {
   private labels = $('#readouts')
   private hint = $('#hint')
   private marks = $('#targets')
+  private toast = $('#toast')
+  private toastTitle = $('#toast-title')
+  private toastTimer = 0
+  private toastHideTimer = 0
   private projected = new Vector3()
   private text = ''
   private justJumped = false
@@ -23,6 +27,27 @@ export class Hud {
     this.elapsed = 0
     this.catchTime = -1
     this.justJumped = false
+  }
+  showSong(title: string) {
+    clearTimeout(this.toastTimer)
+    clearTimeout(this.toastHideTimer)
+    this.toastTitle.textContent = title
+    this.toast.classList.remove('show')
+    this.toast.hidden = false
+    void this.toast.offsetWidth
+    this.toast.classList.add('show')
+    this.toastTimer = window.setTimeout(() => {
+      this.toast.classList.remove('show')
+      this.toastHideTimer = window.setTimeout(() => {
+        this.toast.hidden = true
+      }, 380)
+    }, 4000)
+  }
+  clearSong() {
+    clearTimeout(this.toastTimer)
+    clearTimeout(this.toastHideTimer)
+    this.toast.classList.remove('show')
+    this.toast.hidden = true
   }
   tick(p: Player, look: Vector3, dt: number, camera: PerspectiveCamera) {
     this.elapsed += dt
