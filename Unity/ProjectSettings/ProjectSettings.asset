@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 28
+  productGUID: 0caf4ea6318143e1ae72aa6bab162fcf
+  companyName: Silk
+  productName: SILK
+  defaultScreenWidth: 1600
+  defaultScreenHeight: 900
+  fullscreenMode: 3
+  resizableWindow: 1
+  activeInputHandler: 0
+  m_ActiveColorSpace: 0
+  applicationIdentifier:
+    Standalone: com.silk.traversal
