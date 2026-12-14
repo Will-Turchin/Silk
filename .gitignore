@@ -3,3 +3,11 @@ dist/
 .cache/
 artifacts/
 *.log
+Unity/Library/
+Unity/Temp/
+Unity/Logs/
+Unity/obj/
+Unity/UserSettings/
+Unity/Build/
+Unity/*.csproj
+Unity/*.sln*

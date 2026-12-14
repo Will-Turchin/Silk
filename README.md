@@ -1,5 +1,7 @@
 # SILK
 
+For the native Unity 6 desktop port, open [Unity](Unity/) in Unity Hub, load [Silk.unity](Unity/Assets/Silk.unity) and press Play. See [Unity setup, build and differences](Unity/README.md).
+
 Open [SILK.html](SILK.html) in desktop Chrome with hardware acceleration enabled. The game and all its assets are bundled in that file. A keyboard, mouse and headphones work well. [Watch the gameplay capture](SILK-gameplay.mp4) or [browse six views](SILK-screenshots.jpg).
 
 ## Night flight
