@@ -1,21 +1,25 @@
-﻿# SILK for Unity
+# SILK for Unity
 
-Open this directory in Unity Hub with **6000.7.0f1** and an activated editor license. Keep it inside the repository. Open **Assets/Silk.unity** and press **Play**. The bootstrap creates the city, player, camera and UI at runtime. The edit-mode scene contains just the bootstrap.
+Open this folder in Unity Hub with **6000.7.0f1** and an activated editor license. Load **Assets/Silk.unity** and press Play. The edit-mode scene contains a bootstrap that builds the district meshes, player, camera, opening and interface at runtime.
 
-Select **SILK → Build Windows** to create `Build/SILK.exe`. Keep the whole build directory together. The editor reads the playlist and recording from the parent repository. The build processor adds them to StreamingAssets for offline playback. See [asset notes](../ASSETS.md) before distributing media.
+Select **SILK → Build Windows** to create `Build/SILK.exe`. Keep the entire player directory together. The build processor copies the playlist from the parent repository's `public/songs` and includes the font license. See [asset credits](../ASSETS.md) before distributing media.
 
 ## First flight
 
-Press Enter to start. Space, Enter or a click skips the opening. Run with WASD, jump with Space and aim with the mouse. Hold either mouse button to attach a web. Release to coast. Shift dives, E reels, and Space pulls up while attached. R recovers to a roof. The arrow keys change songs. Esc pauses and F3 shows speed, altitude and tension.
+Press Enter to start. Space, Enter or a click skips the opening. Move with WASD, jump with Space and aim with the mouse. Hold either mouse button to attach a line. Release to coast. Shift dives, E reels and Space pulls up. R recovers to a roof. The arrow keys change songs. Esc pauses and F3 shows speed, altitude and tension.
 
-## Implementation and differences
+## Art and animation
 
-The desktop game runs in C# with the built-in render pipeline and legacy mouse input. The original city plan and harbor solids are baked into a binary resource with north mapped to positive Z. Native meshes, procedural facade shaders and nearby box colliders use that resource. The 120 Hz movement solver uses Unity CharacterController collision, two independently routed elastic webs and assisted ray targeting.
+- [SilkKit.blend](../SilkKit.blend) contains four editable models in metres. [printshop.py](../tools/printshop.py) generates the scene, a Y-up mesh library with per-face colors, and a seamless three-channel pigment map. Run the script through Blender Core with `--empty` to regenerate them. Regeneration replaces the generated source file, so save hand edits separately first.
+- [plates.py](../tools/plates.py) bakes the costume, posters, lettering and fonts using Python with resvg-py, fonttools and the Barlow Condensed files in the archived web dependencies. The baked resources ship with the project.
+- [City.cs](Assets/City.cs) reads the existing Manhattan layout, generates face coordinates and builds district meshes. [RoofKit.cs](Assets/RoofKit.cs) instances the Blender meshes and [Street.cs](Assets/Street.cs) generates street furniture, fire escapes and pedestrians. The camera renders these through the built-in pipeline. The instanced material in Resources keeps the shader variant in standalone builds.
+- The city, sky and suit shaders share [Print.cginc](Assets/Resources/Print.cginc). Pigment follows the surfaces. The camera pass uses logarithmic distance in alpha to draw edges, then applies halftone, dry hatching, print offsets and light bleed.
+- [Opening.cs](Assets/Opening.cs) drives an articulated figure in the live city. Joint poses sample at 12 Hz while camera travel and the swing arc remain continuous. The controller still simulates traversal at 120 Hz. The short audio excerpt is bundled separately from the playlist.
 
-The opening plays the first 11.92 seconds of the supplied gameplay capture. Live traversal starts at the launch platform. Character geometry, weather, lighting, traffic, audio effects and menus are simplified. This version omits the detailed pedestrian and air simulations, the full-body rig and the browser post-processing stack. Target selection and collision response can differ. Settings are stored separately in PlayerPrefs.
+## Verification
 
-## Development
+Run [check-unity.ps1](../tools/check-unity.ps1) from the repository root for player/editor compilation and managed tests. The script accepts `-EditorData` to select a different editor Data directory.
 
-- After changing the shared city generator, run `npm ci` and `node --import tsx tools/unity.ts` from the repository root. The baked resource is included so playing does not require Node.
-- On Windows, `./tools/check-unity.ps1` from the repository root compiles the player and editor paths against installed Unity assemblies and runs standalone managed checks. Use `-EditorData` for a different editor Data path.
-- In Play mode, check opening skip and pause, launch, single and dual catches, edge wrapping, reeling, landings, recovery, playlist changes and settings persistence. Repeat in the built player to verify media packaging and shader inclusion. The standalone checks do not run Unity's import, rendering or collision systems.
+For visual checks, invoke the editor in batch mode with `-projectPath Unity -executeMethod SilkBuild.Proof -quit` from the repository root. Run `Build/Proof/SilkProof.exe` inside this folder. This special build uses isolated defaults and writes camera frames to `artifacts/unity` in the parent repository. It exits after the test sequence and is separate from the playable build. Camera captures exclude the immediate-mode GUI.
+
+The [original layout generator](../tools/unity.ts) is archived with the deprecated browser code. Only layout changes require rebuilding `Assets/Resources/Manhattan.bytes`. The checked-in resource is enough for playing, editing and building the current game.

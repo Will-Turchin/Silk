@@ -1,6 +1,7 @@
 {
   "name": "silk-traversal",
   "private": true,
+  "deprecated": "Archived Three.js edition. Use the Unity project for current SILK builds.",
   "version": "0.1.0",
   "type": "module",
   "scripts": {

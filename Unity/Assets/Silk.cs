@@ -9,22 +9,32 @@ public sealed partial class Silk : MonoBehaviour
     Sound sound;
     Traversal player;
     Hands[] hands;
+    Opening opening;
+    float coverTime;
     Options t;
     float pitch, yaw, elapsed, openingTime, bank, reach;
     bool debug;
     const string Prefs = "Silk.Options.1";
     static readonly string[] skies = { "Golden hour", "Midday", "Sunset", "Blue hour", "Night", "Overcast", "Light rain" };
-    static readonly string[] horizons = { "#F6DCC2", "#C0DCF3", "#FDA97F", "#968CBB", "#514B95", "#C3D1DA", "#97A5B9" };
+    static readonly string[] horizons = { "#F6DCC2", "#C0DCF3", "#FDA97F", "#968CBB", "#585293", "#C3D1DA", "#97A5B9" };
+    static readonly string[] zeniths = { "#4679C1", "#2966B1", "#492A71", "#211849", "#0D0B2A", "#686B8B", "#292644" };
+    static readonly string[] flares = { "#FFB666", "#FFEEDE", "#FC6163", "#FF8196", "#EA697B", "#F0CCB8", "#BB7192" };
     static readonly float[] night = { 0, 0, .29f, .65f, 1, 0, .42f };
 
     void Awake()
     {
+#if SILK_PROOF
+        t = new Options();
+#else
         t = JsonUtility.FromJson<Options>(PlayerPrefs.GetString(Prefs, JsonUtility.ToJson(new Options())));
+#endif
         view = new GameObject("Main Camera").AddComponent<Camera>();
         view.tag = "MainCamera";
         view.nearClipPlane = .045f;
         view.farClipPlane = 3500;
         view.gameObject.AddComponent<AudioListener>();
+        view.gameObject.AddComponent<Press>();
+        LoadArt();
         RenderSettings.skybox = new Material(Resources.Load<Shader>("Sky"));
         sound = gameObject.AddComponent<Sound>();
         sound.Init();
@@ -32,8 +42,8 @@ public sealed partial class Silk : MonoBehaviour
         player.effect = sound.Snap;
         hands = new[] { new Hands(view.transform, -1), new Hands(view.transform, 1) };
         city = new City();
+        opening = new Opening(view, city.spawn);
         Apply();
-        ResetFlight();
         Change(Mode.Menu);
     }
 
@@ -41,13 +51,20 @@ public sealed partial class Silk : MonoBehaviour
     {
         ColorUtility.TryParseHtmlString(horizons[t.sky], out var sky);
         Shader.SetGlobalColor("_Horizon", sky);
+        ColorUtility.TryParseHtmlString(zeniths[t.sky], out var zenith);
+        ColorUtility.TryParseHtmlString(flares[t.sky], out var flare);
+        Shader.SetGlobalColor("_Zenith", zenith);
+        Shader.SetGlobalColor("_Flare", flare);
         Shader.SetGlobalFloat("_Night", night[t.sky]);
         Shader.SetGlobalFloat("_Rain", t.sky == 6 ? 1 : 0);
         reach = 1150 + t.quality * 620;
         Shader.SetGlobalFloat("_Reach", reach);
+        view.allowMSAA = t.quality > 0;
         QualitySettings.antiAliasing = t.quality == 0 ? 0 : 2 * t.quality;
+#if !SILK_PROOF
         PlayerPrefs.SetString(Prefs, JsonUtility.ToJson(t));
         PlayerPrefs.Save();
+#endif
     }
 
     void ResetFlight()
@@ -72,6 +89,8 @@ public sealed partial class Silk : MonoBehaviour
             sound.StopOpening();
             sound.StopMusic();
             ResetFlight();
+            opening.Cover(0);
+            city.Update(view.transform.position, coverTime, reach);
         }
     }
 
@@ -80,12 +99,21 @@ public sealed partial class Silk : MonoBehaviour
         sound.Pause(false);
         ResetFlight();
         if (t.reduced) Fly();
-        else { Change(Mode.Opening); sound.Open(); }
+        else
+        {
+            Change(Mode.Opening);
+            opening.Frame(0);
+            city.Update(view.transform.position, 0, reach);
+            sound.Open();
+        }
     }
 
     void Fly()
     {
         sound.StopOpening();
+        opening.Hide();
+        CameraPose();
+        city.Update(player.Eye, elapsed, reach);
         sound.Song(0);
         Change(Mode.Flight);
     }
@@ -117,6 +145,8 @@ public sealed partial class Silk : MonoBehaviour
         view.fieldOfView = t.fov + (t.reduced ? 0 : Mathf.Min(18, speed * .24f) * t.zoom);
     }
 
+    void LateUpdate() => city.kit.Draw(view, reach);
+
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape))
@@ -127,11 +157,22 @@ public sealed partial class Silk : MonoBehaviour
             return;
         }
         if (mode == Mode.Menu && Input.GetKeyDown(KeyCode.Return)) { Begin(); return; }
+        if (mode == Mode.Menu)
+        {
+            coverTime += Time.deltaTime;
+            opening.Cover(t.reduced ? 0 : coverTime);
+            city.Update(view.transform.position, coverTime, reach);
+        }
         if (mode == Mode.Opening)
         {
             openingTime += Time.deltaTime;
             if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) ||
-                Input.GetMouseButtonDown(0) || sound.finished || openingTime > 17) Fly();
+                Input.GetMouseButtonDown(0) || openingTime >= Opening.Duration) Fly();
+            else
+            {
+                opening.Frame(openingTime);
+                city.Update(view.transform.position, openingTime, reach);
+            }
         }
         else if (mode == Mode.Flight)
         {
@@ -147,7 +188,17 @@ public sealed partial class Silk : MonoBehaviour
             city.Update(player.Eye, elapsed, reach);
             CameraPose();
         }
-        for (int i = 0; i < 2; i++) hands[i].Draw(player.webs[i], mode == Mode.Flight, player.velocity.magnitude);
+        float clock = mode == Mode.Flight ? elapsed : mode == Mode.Opening ? openingTime : coverTime;
+        if (mode != Mode.Paused && mode != Mode.Settings)
+        {
+            float beat = Mathf.Floor(clock * 12) / 12;
+            Shader.SetGlobalFloat("_Beat", beat);
+            float rush = mode == Mode.Opening ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(4, 7.6f, openingTime))
+                * (1 - Mathf.InverseLerp(8.1f, 10.1f, openingTime)) : Mathf.InverseLerp(27, 85, player.velocity.magnitude);
+            Shader.SetGlobalFloat("_Rush", t.reduced || mode == Mode.Menu ? 0 : rush);
+            for (int i = 0; i < 2; i++) hands[i].Draw(player.webs[i], mode == Mode.Flight,
+                player.velocity.magnitude, t.reduced ? 0 : beat, view.fieldOfView);
+        }
         sound.Mix(t, player.velocity.magnitude, mode == Mode.Flight);
     }
 }
