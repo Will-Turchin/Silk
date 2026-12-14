@@ -10,14 +10,23 @@ public sealed class SilkBuild : BuildPlayerProcessor
     {
         string root = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
         context.AddAdditionalPathToStreamingAssets(Path.Combine(root, "public/songs"), "songs");
-        context.AddAdditionalPathToStreamingAssets(Path.Combine(root, "SILK-gameplay.mp4"), "SILK-gameplay.mp4");
+        context.AddAdditionalPathToStreamingAssets(Path.Combine(Application.dataPath, "Resources/Barlow-License.txt"), "Barlow-License.txt");
     }
 
     [MenuItem("SILK/Build Windows")]
-    public static void Windows()
+    public static void Windows() => Build(false);
+
+    public static void Proof() => Build(true);
+
+    static void Build(bool proof)
     {
-        var report = BuildPipeline.BuildPlayer(new[] { "Assets/Silk.unity" }, "Build/SILK.exe",
-            BuildTarget.StandaloneWindows64, BuildOptions.None);
+        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        {
+            scenes = new[] { "Assets/Silk.unity" },
+            locationPathName = proof ? "Build/Proof/SilkProof.exe" : "Build/SILK.exe",
+            target = BuildTarget.StandaloneWindows64,
+            extraScriptingDefines = proof ? new[] { "SILK_PROOF" } : new string[0]
+        });
         if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException("SILK build failed");
     }
 }

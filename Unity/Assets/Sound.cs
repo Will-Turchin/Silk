@@ -2,18 +2,14 @@ using System.Collections;
 using System.IO;
 using UnityEngine;
 using UnityEngine.Networking;
-using UnityEngine.Video;
 
 sealed class Sound : MonoBehaviour
 {
     readonly string[] tracks ={"whats-up-danger","elevate","start-a-riot","home","hide","save-the-day",
         "scared-of-the-dark","memories","invincible","familia","way-up"};
     AudioSource wind, effects, music, intro;
-    VideoPlayer video;
     int index, generation;
     bool loading, paused;
-    public bool finished;
-    public Texture Picture => video.texture;
     public string Title => tracks[index].Replace('-', ' ').ToUpperInvariant();
 
     static string Asset(string path)
@@ -36,14 +32,7 @@ sealed class Sound : MonoBehaviour
         wind.loop = true;
         wind.volume = 0;
         wind.Play();
-        video = gameObject.AddComponent<VideoPlayer>();
-        video.playOnAwake = false;
-        video.renderMode = VideoRenderMode.APIOnly;
-        video.audioOutputMode = VideoAudioOutputMode.AudioSource;
-        video.SetTargetAudioSource(0, intro);
-        video.url = Asset("SILK-gameplay.mp4");
-        video.errorReceived += (_, message) => { Debug.LogWarning(message); finished = true; };
-        video.loopPointReached += _ => finished = true;
+        intro.clip = Resources.Load<AudioClip>("Leap");
     }
 
     static AudioClip Noise(int count, bool snap)
@@ -63,13 +52,13 @@ sealed class Sound : MonoBehaviour
     }
 
     public void Snap(float pitch) { effects.pitch = pitch; effects.Play(); }
-    public void Open() { finished = false; video.Play(); }
-    public void StopOpening() => video.Stop();
+    public void Open() => intro.Play();
+    public void StopOpening() => intro.Stop();
     public void Pause(bool value)
     {
         paused = value;
-        if (value) { music.Pause(); video.Pause(); wind.Pause(); }
-        else { music.UnPause(); wind.UnPause(); if (video.isPaused) video.Play(); }
+        if (value) { music.Pause(); intro.Pause(); wind.Pause(); }
+        else { music.UnPause(); wind.UnPause(); intro.UnPause(); }
     }
     public void StopMusic()
     {
@@ -108,8 +97,6 @@ sealed class Sound : MonoBehaviour
         effects.volume = t.web;
         wind.volume = t.wind * Mathf.Clamp01(speed / 65);
         wind.pitch = .65f + Mathf.Min(1, speed / 85);
-        if (video.time >= 11.92) finished = true;
         if (playing && !loading && music.clip && !music.isPlaying) Song(1);
     }
 }
-

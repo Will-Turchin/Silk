@@ -6,15 +6,76 @@ public sealed partial class Silk
     static readonly string[] actions ={"Forward","Back","Left","Right","Left web","Right web","Jump / pull up",
         "Dive","Reel in","Recover","Previous song","Next song"};
     static readonly Color cyan = new Color(.25f, .95f, .93f);
+    static readonly Color red = new Color(1, .023f, .21f), navy = new Color(.042f, .026f, .112f), paper = new Color(1, .987f, .89f);
+    Font condensed, italic;
+    Texture2D logo, shade, strip;
     int tab, binding = -1;
     GUIStyle label, button;
     float width;
+
+    void LoadArt()
+    {
+        logo = Resources.Load<Texture2D>("Wordmark");
+        condensed = Resources.Load<Font>("Barlow-normal");
+        italic = Resources.Load<Font>("Barlow-italic");
+        shade = new Texture2D(768, 720) { wrapMode = TextureWrapMode.Clamp };
+        strip = new Texture2D(512, 96) { wrapMode = TextureWrapMode.Clamp };
+        for (int y = 0; y < shade.height; y++)
+            for (int x = 0; x < shade.width; x++)
+            {
+                float mask = Mathf.SmoothStep(1, 0, (x + y * .13f) / 766);
+                float dot = Mathf.SmoothStep(1, 0, (Mathf.Pow((x + (y / 7) % 2 * 3) % 7 - 3, 2) + Mathf.Pow(y % 7 - 3, 2)) / 7);
+                shade.SetPixel(x, y, new Color(.031f, .015f, .103f, mask * (.78f + .22f * dot)));
+            }
+        for (int y = 0; y < strip.height; y++)
+            for (int x = 0; x < strip.width; x++)
+            {
+                float u = x - y * .235f;
+                float alpha = u > 3 && (u < 466 || u > 476 && u < 487) ? 1 : 0;
+                float ink = Mathf.Pow(x % 7 - 3, 2) + Mathf.Pow(y % 7 - 3, 2) < 4 ? .79f : 1;
+                strip.SetPixel(x, y, new Color(ink, ink, ink, alpha));
+            }
+        shade.Apply(false, true);
+        strip.Apply(false, true);
+    }
+
+    void Band(float x, float y, float w, float h, Color col)
+    {
+        GUI.color = col;
+        GUI.DrawTexture(new Rect(x, y, w, h), strip);
+        GUI.color = Color.white;
+    }
+
+    bool CoverButton(float x, float y, string text, bool main = false)
+    {
+        var rect = new Rect(x, y, main ? 288 : 224, main ? 57 : 42);
+        bool hover = rect.Contains(Event.current.mousePosition);
+        if (main)
+        {
+            Band(x - 6, y + 7, 288, 57, cyan);
+            Band(x - 3, y + 5, 288, 57, navy);
+            Band(x, y, 288, 57, hover ? paper : red);
+            Box(x + 209, y + 27, 28, 3, hover ? navy : paper);
+            var saved = GUI.matrix;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                GUIUtility.RotateAroundPivot(45 * side, new Vector2(x + 238, y + 28));
+                Box(x + 222, y + 27, 16, 3, hover ? navy : paper);
+                GUI.matrix = saved;
+            }
+        }
+        else Band(x, y, 224, 42, hover ? cyan : new Color(.06f, .035f, .14f, .88f));
+        var style = new GUIStyle(button) { font = italic, fontSize = main ? 30 : 21, alignment = TextAnchor.MiddleLeft };
+        style.padding = new RectOffset(main ? 36 : 28, 0, 0, 0);
+        style.normal.textColor = style.hover.textColor = style.active.textColor = hover ? navy : paper;
+        return GUI.Button(rect, text, style);
+    }
 
     void CloseSettings()
     {
         binding = -1;
         Apply();
-        city.Update(player.Eye, elapsed, reach);
+        city.Update(view.transform.position, elapsed, reach);
         Change(parent);
     }
 
@@ -36,7 +97,8 @@ public sealed partial class Silk
     {
         var rect = new Rect(x, y, w, 40);
         bool active = highlight || rect.Contains(Event.current.mousePosition);
-        Box(x, y, w, 40, active ? cyan : new Color(.14f, .19f, .29f, .93f));
+        Box(x, y, w, 40, active ? cyan : new Color(.13f, .099f, .224f, .96f));
+        Box(x, y, 3, 40, active ? red : new Color(.33f, .26f, .51f));
         button.normal.textColor = button.hover.textColor = button.active.textColor = active ? Color.black : Color.white;
         return GUI.Button(rect, text, button);
     }
@@ -46,29 +108,44 @@ public sealed partial class Silk
         float scale = Mathf.Min(Screen.height / 720f, Screen.width / 960f);
         width = Screen.width / scale;
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
-        label ??= new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold };
-        button ??= new GUIStyle(GUIStyle.none) { alignment = TextAnchor.MiddleCenter, fontSize = 15, fontStyle = FontStyle.Bold };
+        label ??= new GUIStyle(GUI.skin.label) { font = condensed };
+        button ??= new GUIStyle(GUIStyle.none) { alignment = TextAnchor.MiddleCenter, fontSize = 17, font = condensed };
         if (mode == Mode.Opening)
         {
-            Box(0, 0, width, 720, Color.black);
-            if (sound.Picture) GUI.DrawTexture(new Rect(0, 0, width, 720), sound.Picture, ScaleMode.ScaleToFit);
-            Text(32, 660, "SPACE   /   SKIP", 13, Color.white);
+            Box(0, 0, width, 37, navy);
+            Box(0, 683, width, 37, navy);
+            Text(width - 128, 689, "SPACE   /   SKIP", 16, paper);
+            if (openingTime >= 7.74f && openingTime < 8.11f)
+            {
+                GUIUtility.RotateAroundPivot(-13, new Vector2(width * .65f, 247));
+                label.font = italic;
+                Text(width * .65f - 5, 242, "THWIP!", 72, cyan);
+                Text(width * .65f + 5, 249, "THWIP!", 72, red);
+                Text(width * .65f, 244, "THWIP!", 72, paper);
+                label.font = condensed;
+            }
             return;
         }
         if (mode == Mode.Flight) { Hud(); return; }
-        Box(0, 0, width, 720, new Color(.02f, .03f, .08f, .23f));
-        if (mode == Mode.Settings) { Settings(); return; }
-        Box(0, 0, 410, 720, new Color(.018f, .033f, .078f, .88f));
-        Box(56, 119, 45, 4, cyan);
-        Text(54, 135, mode == Mode.Menu ? "MANHATTAN    /    01" : "FLIGHT PAUSED", 15, cyan);
-        Text(46, 150, "SILK", 112, Color.white);
-        if (Button(56, 351, 290, mode == Mode.Menu ? "START" : "RESUME", true))
+        if (mode == Mode.Settings)
+        {
+            Box(0, 0, width, 720, new Color(.025f, .014f, .09f, .63f));
+            Settings();
+            return;
+        }
+        GUI.DrawTexture(new Rect(0, 0, width * .66f, 720), shade);
+        float margin = width * .077f;
+        float logoWidth = Mathf.Min(496, width * .405f);
+        Band(margin, 103, 238, 29, cyan);
+        Text(margin + 17, 105, mode == Mode.Menu ? "MIDTOWN MANHATTAN    /    01" : "FLIGHT PAUSED", 16, navy);
+        GUI.DrawTexture(new Rect(margin - 25, 139, logoWidth, logoWidth * 248 / 570), logo, ScaleMode.StretchToFill);
+        if (CoverButton(margin, 380, mode == Mode.Menu ? "START" : "RESUME", true))
         {
             if (mode == Mode.Menu) Begin(); else Resume();
             return;
         }
-        if (Button(56, 403, 290, "SETTINGS")) { parent = mode; Change(Mode.Settings); return; }
-        if (Button(56, 455, 290, mode == Mode.Menu ? "QUIT" : "MAIN MENU"))
+        if (CoverButton(margin, 460, "SETTINGS")) { parent = mode; Change(Mode.Settings); return; }
+        if (CoverButton(margin, 512, mode == Mode.Menu ? "QUIT" : "MAIN MENU"))
         {
             if (mode == Mode.Paused) Change(Mode.Menu);
             else
@@ -80,8 +157,8 @@ public sealed partial class Silk
 #endif
             }
         }
-        Text(54, 605, "HOLD EITHER MOUSE BUTTON TO SWING", 13, cyan);
-        Text(54, 631, "Release to coast. Hold both for two lines.", 14, Color.white);
+        Box(margin, 652, 4, 22, red);
+        Text(margin + 15, 649, skies[t.sky].ToUpperInvariant() + "     /     NEW YORK CITY", 17, paper);
     }
 
     void Hud()
@@ -95,9 +172,10 @@ public sealed partial class Silk
         }
         if (elapsed < 7)
         {
-            Box(28, 615, 560, 71, new Color(.02f, .04f, .1f, .85f));
-            Text(44, 625, "WASD   Move      SPACE   Jump / pull      SHIFT   Dive      E   Reel      R   Recover", 14, Color.white);
-            Text(44, 652, "NOW PLAYING    /    " + sound.Title, 13, cyan);
+            Band(25, 612, 539, 74, navy);
+            Box(34, 622, 4, 54, red);
+            Text(54, 622, $"{t.keys[0]}{t.keys[1]}{t.keys[2]}{t.keys[3]}   Move      {t.keys[6]}   Jump / pull      {t.keys[7]}   Dive      {t.keys[8]}   Reel      {t.keys[9]}   Recover", 16, paper);
+            Text(54, 649, "NOW PLAYING    /    " + sound.Title, 16, cyan);
         }
         if (t.numbers || debug)
             Text(25, 23, $"{player.velocity.magnitude:F1} m/s     {player.Eye.y:F0} m", 19, Color.white);
@@ -108,7 +186,9 @@ public sealed partial class Silk
     void Settings()
     {
         float x = width / 2 - 365;
-        Box(x - 30, 44, 790, 632, new Color(.025f, .043f, .085f, .97f));
+        Box(x - 35, 49, 790, 632, red);
+        Box(x - 30, 44, 790, 632, navy);
+        Box(x - 30, 44, 790, 4, cyan);
         Text(x, 68, "SETTINGS", 31, Color.white);
         for (int i = 0; i < tabs.Length; i++)
             if (Button(x + i * 147, 133, 141, tabs[i], tab == i)) { binding = -1; tab = i; }
